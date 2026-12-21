@@ -1,0 +1,45 @@
+const express = require('express');
+const connectDatabase = require('./config/db');
+
+const app = express();
+
+// Terima body JSON dan form dari klien.
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Inisialisasi database secara lazy sebelum request pertama.
+let databaseReady = false;
+let databasePromise = null;
+
+app.use(async (req, res, next) => {
+  try {
+    if (!databaseReady) {
+      if (!databasePromise) {
+        databasePromise = connectDatabase();
+      }
+      await databasePromise;
+      databaseReady = true;
+    }
+    next();
+  } catch (error) {
+    console.error('Database initialization failed:', error.message);
+    databasePromise = null;
+    return res.status(500).json({ message: 'Database initialization failed.' });
+  }
+});
+
+app.use('/api', require('./routes/api'));
+
+// Health check sederhana.
+app.get('/', (req, res) => {
+  res.status(200).json({ message: 'API Sistem Peminjaman Buku Perpustakaan' });
+});
+
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => {
+    console.log(`Server berjalan di http://localhost:${port}`);
+  });
+}
+
+module.exports = app;
