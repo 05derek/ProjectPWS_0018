@@ -1,0 +1,40 @@
+erDiagram
+    USER ||--o{ PEMINJAMAN : "melakukan"
+    PEMINJAMAN ||--o{ DETAIL_PEMINJAMAN : "berisi"
+    BUKU ||--o{ DETAIL_PEMINJAMAN : "dipinjam"
+
+    USER {
+        int id PK
+        varchar nama
+        varchar email UK
+        varchar password
+        varchar role
+    }
+
+    BUKU {
+        int id PK
+        varchar judul
+        varchar penulis
+        varchar penerbit
+        int tahun_terbit
+        varchar isbn UK
+        varchar kategori
+        int stok
+    }
+
+    PEMINJAMAN {
+        int id PK
+        int userId FK
+        date tanggal_pinjam
+        date tanggal_jatuh_tempo
+        date tanggal_kembali
+        varchar status
+        int denda
+    }
+
+    DETAIL_PEMINJAMAN {
+        int id PK
+        int peminjamanId FK
+        int bukuId FK
+        int jumlah
+    }

@@ -1,0 +1,26 @@
+flowchart LR
+    Admin([Admin / Petugas])
+    Anggota([Anggota / Mahasiswa])
+
+    Login((Login))
+    Register((Register))
+    KelolaBuku((Kelola Buku))
+    KelolaAnggota((Kelola Anggota))
+    Pinjam((Pinjam Buku))
+    LihatRiwayat((Lihat Riwayat Peminjaman))
+    Kembalikan((Kembalikan Buku))
+    CekDenda((Cek Denda))
+    Chatbot((Chatbot AI))
+
+    Admin --> Login
+    Admin --> KelolaBuku
+    Admin --> KelolaAnggota
+    Admin --> Pinjam
+    Admin --> Kembalikan
+    Anggota --> Register
+    Anggota --> Login
+    Anggota --> Pinjam
+    Anggota --> LihatRiwayat
+    Anggota --> Kembalikan
+    Anggota --> CekDenda
+    Anggota --> Chatbot
