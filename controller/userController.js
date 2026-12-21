@@ -1,0 +1,98 @@
+const db = require('../models');
+const bcrypt = require('bcrypt');
+
+const User = db.User;
+
+// Ambil semua pengguna (khusus ADMIN).
+async function getAllUsers(req, res) {
+  try {
+    const users = await User.findAll({
+      attributes: ['id', 'nama', 'email', 'role']
+    });
+    res.status(200).json(users);
+  } catch (error) {
+    console.error('Error retrieving users:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving users.' });
+  }
+}
+
+// Ambil satu pengguna (ADMIN atau pemilik akun).
+async function getUserById(req, res) {
+  const { id } = req.params;
+  try {
+    const user = await User.findByPk(id, {
+      attributes: ['id', 'nama', 'email', 'role']
+    });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const isAdmin = req.user.role === 'ADMIN';
+    const isSelf = req.user.id === Number(id);
+    if (!isAdmin && !isSelf) {
+      return res.status(403).json({ message: 'Akses ditolak.' });
+    }
+
+    res.status(200).json(user);
+  } catch (error) {
+    console.error('Error retrieving user:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving user.' });
+  }
+}
+
+// Perbarui pengguna (ADMIN penuh, pemilik hanya nama/password).
+async function updateUser(req, res) {
+  const { id } = req.params;
+  try {
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const isAdmin = req.user.role === 'ADMIN';
+    const isSelf = req.user.id === Number(id);
+    if (!isAdmin && !isSelf) {
+      return res.status(403).json({ message: 'Akses ditolak.' });
+    }
+
+    const { nama, email, password, role } = req.body;
+
+    if (nama) user.nama = nama;
+    if (password) user.password = await bcrypt.hash(password, 10);
+
+    // Hanya admin yang boleh mengubah email dan role.
+    if (isAdmin) {
+      if (email) user.email = email;
+      if (role) user.role = role;
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      message: 'User updated successfully.',
+      data: { id: user.id, nama: user.nama, email: user.email, role: user.role }
+    });
+  } catch (error) {
+    console.error('Error updating user:', error.message);
+    res.status(500).json({ error: 'An error occurred while updating user.' });
+  }
+}
+
+// Hapus pengguna (khusus ADMIN).
+async function deleteUser(req, res) {
+  const { id } = req.params;
+  try {
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    await user.destroy();
+    res.status(200).json({ message: 'User deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting user:', error.message);
+    res.status(500).json({ error: 'An error occurred while deleting user.' });
+  }
+}
+
+module.exports = { getAllUsers, getUserById, updateUser, deleteUser };

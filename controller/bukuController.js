@@ -1,0 +1,122 @@
+const db = require('../models');
+const { Op } = require('sequelize');
+
+const Buku = db.Buku;
+
+// Ambil semua buku (publik) dengan filter pencarian opsional.
+// Contoh: GET /api/buku?q=web&kategori=Teknologi
+async function getAllBuku(req, res) {
+  try {
+    const { q, kategori } = req.query;
+    const where = {};
+
+    if (q) {
+      where[Op.or] = [
+        { judul: { [Op.iLike]: `%${q}%` } },
+        { penulis: { [Op.iLike]: `%${q}%` } },
+        { penerbit: { [Op.iLike]: `%${q}%` } }
+      ];
+    }
+    if (kategori) {
+      where.kategori = { [Op.iLike]: `%${kategori}%` };
+    }
+
+    const buku = await Buku.findAll({ where, order: [['judul', 'ASC']] });
+    res.status(200).json(buku);
+  } catch (error) {
+    console.error('Error retrieving buku:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving buku.' });
+  }
+}
+
+// Ambil satu buku berdasarkan id (publik).
+async function getBukuById(req, res) {
+  const { id } = req.params;
+  try {
+    const buku = await Buku.findByPk(id);
+    if (!buku) {
+      return res.status(404).json({ error: 'Buku not found.' });
+    }
+    res.status(200).json(buku);
+  } catch (error) {
+    console.error('Error retrieving buku:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving buku.' });
+  }
+}
+
+// Tambah buku baru (khusus ADMIN).
+async function createBuku(req, res) {
+  const { judul, penulis, penerbit, tahun_terbit, isbn, kategori, stok } = req.body;
+  try {
+    if (!judul) {
+      return res.status(400).json({ message: 'Judul buku wajib diisi.' });
+    }
+
+    const newBuku = await Buku.create({
+      judul,
+      penulis,
+      penerbit,
+      tahun_terbit,
+      isbn,
+      kategori,
+      stok: stok !== undefined ? stok : 1
+    });
+
+    res.status(201).json(newBuku);
+  } catch (error) {
+    console.error('Error creating buku:', error.message);
+    res.status(500).json({ error: 'An error occurred while creating buku.' });
+  }
+}
+
+// Perbarui buku (khusus ADMIN).
+async function updateBuku(req, res) {
+  const { id } = req.params;
+  const { judul, penulis, penerbit, tahun_terbit, isbn, kategori, stok } = req.body;
+
+  try {
+    const buku = await Buku.findByPk(id);
+    if (!buku) {
+      return res.status(404).json({ error: 'Buku not found.' });
+    }
+
+    if (judul !== undefined) buku.judul = judul;
+    if (penulis !== undefined) buku.penulis = penulis;
+    if (penerbit !== undefined) buku.penerbit = penerbit;
+    if (tahun_terbit !== undefined) buku.tahun_terbit = tahun_terbit;
+    if (isbn !== undefined) buku.isbn = isbn;
+    if (kategori !== undefined) buku.kategori = kategori;
+    if (stok !== undefined) buku.stok = stok;
+
+    await buku.save();
+    res.status(200).json(buku);
+  } catch (error) {
+    console.error('Error updating buku:', error.message);
+    res.status(500).json({ error: 'An error occurred while updating buku.' });
+  }
+}
+
+// Hapus buku (khusus ADMIN).
+async function deleteBuku(req, res) {
+  const { id } = req.params;
+  try {
+    const buku = await Buku.findByPk(id);
+    if (!buku) {
+      return res.status(404).json({ error: 'Buku not found.' });
+    }
+
+    await buku.destroy();
+    res.status(200).json({ message: 'Buku deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting buku:', error.message);
+    res.status(500).json({ error: 'An error occurred while deleting buku.' });
+  }
+}
+
+module.exports = {
+  getAllBuku,
+  getBukuById,
+  createBuku,
+  updateBuku,
+  deleteBuku
+};
