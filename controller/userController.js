@@ -1,15 +1,20 @@
 const db = require('../models');
 const bcrypt = require('bcrypt');
+const { getPagination, paginateResponse } = require('../utils/pagination');
 
 const User = db.User;
 
 // Ambil semua pengguna (khusus ADMIN).
 async function getAllUsers(req, res) {
   try {
-    const users = await User.findAll({
-      attributes: ['id', 'nama', 'email', 'role']
+    const { page, limit, offset } = getPagination(req.query);
+    const { rows, count } = await User.findAndCountAll({
+      attributes: ['id', 'nama', 'email', 'role'],
+      order: [['id', 'ASC']],
+      limit,
+      offset
     });
-    res.status(200).json(users);
+    res.status(200).json(paginateResponse(rows, count, page, limit));
   } catch (error) {
     console.error('Error retrieving users:', error.message);
     res.status(500).json({ error: 'An error occurred while retrieving users.' });

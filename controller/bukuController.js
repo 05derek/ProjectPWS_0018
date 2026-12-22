@@ -1,5 +1,6 @@
 const db = require('../models');
 const { Op } = require('sequelize');
+const { getPagination, paginateResponse } = require('../utils/pagination');
 
 const Buku = db.Buku;
 
@@ -8,6 +9,7 @@ const Buku = db.Buku;
 async function getAllBuku(req, res) {
   try {
     const { q, kategori } = req.query;
+    const { page, limit, offset } = getPagination(req.query);
     const where = {};
 
     if (q) {
@@ -21,8 +23,13 @@ async function getAllBuku(req, res) {
       where.kategori = { [Op.iLike]: `%${kategori}%` };
     }
 
-    const buku = await Buku.findAll({ where, order: [['judul', 'ASC']] });
-    res.status(200).json(buku);
+    const { rows, count } = await Buku.findAndCountAll({
+      where,
+      order: [['judul', 'ASC']],
+      limit,
+      offset
+    });
+    res.status(200).json(paginateResponse(rows, count, page, limit));
   } catch (error) {
     console.error('Error retrieving buku:', error.message);
     res.status(500).json({ error: 'An error occurred while retrieving buku.' });

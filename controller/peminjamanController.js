@@ -1,4 +1,5 @@
 const db = require('../models');
+const { getPagination, paginateResponse } = require('../utils/pagination');
 
 const Peminjaman = db.Peminjaman;
 const DetailPeminjaman = db.DetailPeminjaman;
@@ -129,14 +130,17 @@ async function createPeminjaman(req, res) {
 async function getAllPeminjaman(req, res) {
   try {
     const where = req.user.role === 'ADMIN' ? {} : { userId: req.user.id };
+    const { page, limit, offset } = getPagination(req.query);
 
-    const peminjaman = await Peminjaman.findAll({
+    const { rows, count } = await Peminjaman.findAndCountAll({
       where,
       include: includeRelasi,
-      order: [['id', 'DESC']]
+      order: [['id', 'DESC']],
+      limit,
+      offset
     });
 
-    res.status(200).json(peminjaman);
+    res.status(200).json(paginateResponse(rows, count, page, limit));
   } catch (error) {
     console.error('Error retrieving peminjaman:', error.message);
     res.status(500).json({
