@@ -4,6 +4,9 @@ const jwt = require('jsonwebtoken');
 
 const User = db.User;
 
+// Pola sederhana untuk validasi format email.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Registrasi pengguna baru (selalu menjadi ANGGOTA).
 async function register(req, res) {
   try {
@@ -13,6 +16,14 @@ async function register(req, res) {
       return res.status(400).json({
         message: 'Nama, email, dan password wajib diisi.'
       });
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ message: 'Format email tidak valid.' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password minimal 6 karakter.' });
     }
 
     const existingUser = await User.findOne({ where: { email } });
@@ -50,6 +61,10 @@ async function login(req, res) {
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email dan password wajib diisi.' });
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ message: 'Format email tidak valid.' });
     }
 
     const user = await User.findOne({ where: { email } });
