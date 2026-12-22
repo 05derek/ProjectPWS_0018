@@ -52,6 +52,15 @@ async function createBuku(req, res) {
       return res.status(400).json({ message: 'Judul buku wajib diisi.' });
     }
 
+    if (stok !== undefined && (!Number.isInteger(stok) || stok < 0)) {
+      return res.status(400).json({ message: 'Stok harus berupa bilangan bulat >= 0.' });
+    }
+
+    const tahunSekarang = new Date().getFullYear();
+    if (tahun_terbit !== undefined && (!Number.isInteger(tahun_terbit) || tahun_terbit < 1000 || tahun_terbit > tahunSekarang)) {
+      return res.status(400).json({ message: 'Tahun terbit tidak valid.' });
+    }
+
     const newBuku = await Buku.create({
       judul,
       penulis,
@@ -78,6 +87,15 @@ async function updateBuku(req, res) {
     const buku = await Buku.findByPk(id);
     if (!buku) {
       return res.status(404).json({ error: 'Buku not found.' });
+    }
+
+    if (stok !== undefined && (!Number.isInteger(stok) || stok < 0)) {
+      return res.status(400).json({ message: 'Stok harus berupa bilangan bulat >= 0.' });
+    }
+
+    const tahunSekarang = new Date().getFullYear();
+    if (tahun_terbit !== undefined && (!Number.isInteger(tahun_terbit) || tahun_terbit < 1000 || tahun_terbit > tahunSekarang)) {
+      return res.status(400).json({ message: 'Tahun terbit tidak valid.' });
     }
 
     if (judul !== undefined) buku.judul = judul;
