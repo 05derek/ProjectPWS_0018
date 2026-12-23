@@ -53,6 +53,22 @@ async function createPeminjaman(req, res) {
     });
   }
 
+  // Validasi durasi peminjaman (lamaHari): bilangan bulat positif.
+  if (lamaHari !== undefined && (!Number.isInteger(lamaHari) || lamaHari <= 0)) {
+    return res.status(400).json({
+      message: 'lamaHari harus berupa bilangan bulat positif.'
+    });
+  }
+
+  // Validasi tiap item: wajib memiliki bukuId berupa bilangan bulat.
+  for (const item of items) {
+    if (!item || !Number.isInteger(item.bukuId)) {
+      return res.status(400).json({
+        message: 'Setiap item wajib memiliki bukuId berupa bilangan bulat.'
+      });
+    }
+  }
+
   const durasi = parseInt(lamaHari, 10) || 7;
   const tanggalPinjam = toDateOnly(new Date());
   const jatuhTempo = new Date();
