@@ -4,8 +4,8 @@ const connectDatabase = require('./config/db');
 const app = express();
 
 // Terima body JSON dan form dari klien.
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Logger sederhana: mencatat method, path, status, dan durasi tiap request.
 app.use((req, res, next) => {
