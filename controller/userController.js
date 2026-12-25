@@ -1,6 +1,7 @@
 const db = require('../models');
 const bcrypt = require('bcrypt');
 const { getPagination, paginateResponse } = require('../utils/pagination');
+const { isValidEmail, isValidPassword, isValidRole } = require('../utils/validators');
 
 const User = db.User;
 
@@ -62,14 +63,13 @@ async function updateUser(req, res) {
 
     const { nama, email, password, role } = req.body;
 
-    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (email !== undefined && !EMAIL_REGEX.test(email)) {
+    if (email !== undefined && !isValidEmail(email)) {
       return res.status(400).json({ message: 'Format email tidak valid.' });
     }
-    if (password !== undefined && password.length < 6) {
+    if (password !== undefined && !isValidPassword(password)) {
       return res.status(400).json({ message: 'Password minimal 6 karakter.' });
     }
-    if (role !== undefined && !['ADMIN', 'ANGGOTA'].includes(role)) {
+    if (role !== undefined && !isValidRole(role)) {
       return res.status(400).json({ message: 'Role harus ADMIN atau ANGGOTA.' });
     }
 
