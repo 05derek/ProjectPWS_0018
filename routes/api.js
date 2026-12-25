@@ -6,6 +6,7 @@ const userController = require('../controller/userController');
 const bukuController = require('../controller/bukuController');
 const peminjamanController = require('../controller/peminjamanController');
 const chatbotController = require('../controller/chatbotController');
+const statistikController = require('../controller/statistikController');
 
 const authMiddleware = require('../middleware/authMiddleware');
 const roleMiddleware = require('../middleware/roleMiddleware');
@@ -36,5 +37,8 @@ router.post('/peminjaman/:id/kembali', authMiddleware, peminjamanController.kemb
 
 // --- Chatbot AI (Gemini) ---
 router.post('/chatbot', chatbotController.chat);
+
+// --- Statistik (dashboard, khusus ADMIN) ---
+router.get('/statistik', authMiddleware, roleMiddleware('ADMIN'), statistikController.getStatistik);
 
 module.exports = router;
