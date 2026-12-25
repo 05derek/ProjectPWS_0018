@@ -111,6 +111,8 @@ Ubah nilai `GEMINI_MODEL` di `.env` sesuai kebutuhan.
 
 ## 4. Dokumentasi Endpoint
 
+> Endpoint daftar (`GET /api/buku`, `GET /api/users`, `GET /api/peminjaman`) mendukung paginasi lewat query `page` (default 1) dan `limit` (default 10, maksimal 100). Contoh: `GET /api/buku?page=2&limit=5`.
+
 ### 4.1. Autentikasi
 | Metode | Endpoint | Akses | Keterangan |
 |--------|----------|-------|------------|
@@ -139,6 +141,7 @@ Authorization: Bearer <token>
 | Metode | Endpoint | Akses | Keterangan |
 |--------|----------|-------|------------|
 | GET | `/api/buku` | Publik | Daftar buku (bisa `?q=...` dan `?kategori=...`) |
+| GET | `/api/buku/kategori` | Publik | Daftar kategori unik + jumlah buku |
 | GET | `/api/buku/:id` | Publik | Detail buku |
 | POST | `/api/buku` | Admin | Tambah buku |
 | PUT | `/api/buku/:id` | Admin | Ubah buku |
@@ -191,6 +194,7 @@ Respon:
 
 ## 5. Alur & Aturan Bisnis
 
+- Validasi input: email harus berformat valid, password minimal 6 karakter, `stok` >= 0, `tahun_terbit` harus tahun valid, dan `lamaHari` bilangan bulat positif.
 - Peminjaman default **7 hari** (bisa diubah lewat `lamaHari`).
 - Stok buku **berkurang** saat dipinjam dan **bertambah** saat dikembalikan.
 - Denda keterlambatan dihitung otomatis: `jumlah_hari_terlambat × DENDA_PER_HARI`.
