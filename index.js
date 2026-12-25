@@ -16,6 +16,16 @@ app.use((req, res, next) => {
   next();
 });
 
+// Set header X-Response-Time (dalam milidetik) pada setiap response.
+app.use((req, res, next) => {
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    res.setHeader('X-Response-Time', `${ms.toFixed(2)}ms`);
+  });
+  next();
+});
+
 // Inisialisasi database secara lazy sebelum request pertama.
 let databaseReady = false;
 let databasePromise = null;
