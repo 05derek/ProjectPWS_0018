@@ -10,6 +10,9 @@ async function getAllBuku(req, res) {
   try {
     const { q, kategori } = req.query;
     const { page, limit, offset } = getPagination(req.query);
+    const allowedSort = ['judul', 'penulis', 'tahun_terbit', 'stok', 'kategori', 'isbn'];
+    const sortBy = allowedSort.includes(req.query.sortBy) ? req.query.sortBy : 'judul';
+    const sortOrder = String(req.query.order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
     const where = {};
 
     if (q) {
@@ -26,7 +29,7 @@ async function getAllBuku(req, res) {
 
     const { rows, count } = await Buku.findAndCountAll({
       where,
-      order: [['judul', 'ASC']],
+      order: [[sortBy, sortOrder]],
       limit,
       offset
     });
