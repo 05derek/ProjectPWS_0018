@@ -14,6 +14,7 @@ const roleMiddleware = require('../middleware/roleMiddleware');
 // --- Autentikasi (publik) ---
 router.post('/register', authController.register);
 router.post('/login', authController.login);
+router.post('/change-password', authMiddleware, authController.changePassword);
 
 // --- Buku ---
 router.get('/buku', bukuController.getAllBuku); // publik

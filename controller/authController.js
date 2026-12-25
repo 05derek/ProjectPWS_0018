@@ -97,4 +97,36 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login };
+// Ganti password pengguna yang sedang login.
+async function changePassword(req, res) {
+  try {
+    const { passwordLama, passwordBaru } = req.body;
+
+    if (!passwordLama || !passwordBaru) {
+      return res.status(400).json({ message: 'Password lama dan baru wajib diisi.' });
+    }
+
+    if (!isValidPassword(passwordBaru)) {
+      return res.status(400).json({ message: 'Password baru minimal 6 karakter.' });
+    }
+
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'Pengguna tidak ditemukan.' });
+    }
+
+    const isMatch = await bcrypt.compare(passwordLama, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: 'Password lama salah.' });
+    }
+
+    user.password = await bcrypt.hash(passwordBaru, 10);
+    await user.save();
+
+    return res.status(200).json({ message: 'Password berhasil diubah.' });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+module.exports = { register, login, changePassword };
