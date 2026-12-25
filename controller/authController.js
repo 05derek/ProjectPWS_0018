@@ -2,10 +2,9 @@ const db = require('../models');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
-const User = db.User;
+const { isValidEmail, isValidPassword } = require('../utils/validators');
 
-// Pola sederhana untuk validasi format email.
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const User = db.User;
 
 // Registrasi pengguna baru (selalu menjadi ANGGOTA).
 async function register(req, res) {
@@ -18,11 +17,11 @@ async function register(req, res) {
       });
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    if (!isValidEmail(email)) {
       return res.status(400).json({ message: 'Format email tidak valid.' });
     }
 
-    if (password.length < 6) {
+    if (!isValidPassword(password)) {
       return res.status(400).json({ message: 'Password minimal 6 karakter.' });
     }
 
@@ -63,7 +62,7 @@ async function login(req, res) {
       return res.status(400).json({ message: 'Email dan password wajib diisi.' });
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    if (!isValidEmail(email)) {
       return res.status(400).json({ message: 'Format email tidak valid.' });
     }
 
