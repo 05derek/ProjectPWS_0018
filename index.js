@@ -1,11 +1,15 @@
 const express = require('express');
 const connectDatabase = require('./config/db');
+const corsMiddleware = require('./middleware/corsMiddleware');
 
 const app = express();
 
 // Terima body JSON dan form dari klien.
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+
+// Aktifkan CORS untuk request lintas origin.
+app.use(corsMiddleware);
 
 // Logger sederhana: mencatat method, path, status, dan durasi tiap request.
 app.use((req, res, next) => {
