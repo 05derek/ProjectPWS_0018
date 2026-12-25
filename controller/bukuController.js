@@ -39,7 +39,7 @@ async function getAllBuku(req, res) {
     res.status(200).json(paginateResponse(rows, count, page, limit));
   } catch (error) {
     console.error('Error retrieving buku:', error.message);
-    res.status(500).json({ error: 'An error occurred while retrieving buku.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat mengambil buku.' });
   }
 }
 
@@ -49,12 +49,12 @@ async function getBukuById(req, res) {
   try {
     const buku = await Buku.findByPk(id);
     if (!buku) {
-      return res.status(404).json({ error: 'Buku not found.' });
+      return res.status(404).json({ error: 'Buku tidak ditemukan.' });
     }
     res.status(200).json(buku);
   } catch (error) {
     console.error('Error retrieving buku:', error.message);
-    res.status(500).json({ error: 'An error occurred while retrieving buku.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat mengambil buku.' });
   }
 }
 
@@ -88,7 +88,7 @@ async function createBuku(req, res) {
     res.status(201).json(newBuku);
   } catch (error) {
     console.error('Error creating buku:', error.message);
-    res.status(500).json({ error: 'An error occurred while creating buku.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat membuat buku.' });
   }
 }
 
@@ -100,7 +100,7 @@ async function updateBuku(req, res) {
   try {
     const buku = await Buku.findByPk(id);
     if (!buku) {
-      return res.status(404).json({ error: 'Buku not found.' });
+      return res.status(404).json({ error: 'Buku tidak ditemukan.' });
     }
 
     if (stok !== undefined && (!Number.isInteger(stok) || stok < 0)) {
@@ -124,7 +124,7 @@ async function updateBuku(req, res) {
     res.status(200).json(buku);
   } catch (error) {
     console.error('Error updating buku:', error.message);
-    res.status(500).json({ error: 'An error occurred while updating buku.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat memperbarui buku.' });
   }
 }
 
@@ -134,14 +134,14 @@ async function deleteBuku(req, res) {
   try {
     const buku = await Buku.findByPk(id);
     if (!buku) {
-      return res.status(404).json({ error: 'Buku not found.' });
+      return res.status(404).json({ error: 'Buku tidak ditemukan.' });
     }
 
     await buku.destroy();
-    res.status(200).json({ message: 'Buku deleted successfully.' });
+    res.status(200).json({ message: 'Buku berhasil dihapus.' });
   } catch (error) {
     console.error('Error deleting buku:', error.message);
-    res.status(500).json({ error: 'An error occurred while deleting buku.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat menghapus buku.' });
   }
 }
 
@@ -156,7 +156,7 @@ async function getKategori(req, res) {
     res.status(200).json(kategori);
   } catch (error) {
     console.error('Error retrieving kategori:', error.message);
-    res.status(500).json({ error: 'An error occurred while retrieving kategori.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat mengambil kategori.' });
   }
 }
 
@@ -194,7 +194,7 @@ async function getBukuPopuler(req, res) {
     res.status(200).json(result);
   } catch (error) {
     console.error('Error retrieving buku populer:', error.message);
-    res.status(500).json({ error: 'An error occurred while retrieving buku populer.' });
+    res.status(500).json({ error: 'Terjadi kesalahan saat mengambil buku populer.' });
   }
 }
 
