@@ -14,8 +14,11 @@ Jawablah secara singkat, jelas, dan sopan. Jika tidak tahu, katakan dengan jujur
 async function chat(req, res) {
   try {
     const { message } = req.body;
-    if (!message) {
+    if (!message || typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ message: 'Pesan (message) wajib diisi.' });
+    }
+    if (message.length > 500) {
+      return res.status(400).json({ message: 'Pesan maksimal 500 karakter.' });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
