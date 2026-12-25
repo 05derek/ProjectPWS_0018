@@ -67,6 +67,11 @@ async function createPeminjaman(req, res) {
         message: 'Setiap item wajib memiliki bukuId berupa bilangan bulat.'
       });
     }
+    if (item.jumlah !== undefined && (!Number.isInteger(item.jumlah) || item.jumlah <= 0)) {
+      return res.status(400).json({
+        message: 'Jumlah pada setiap item harus bilangan bulat positif.'
+      });
+    }
   }
 
   const durasi = parseInt(lamaHari, 10) || 7;
