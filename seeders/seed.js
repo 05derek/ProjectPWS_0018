@@ -47,7 +47,11 @@ async function seed() {
         { judul: 'Struktur Data dan Algoritma', penulis: 'Rosa A.S.', penerbit: 'Modula', tahun_terbit: 2020, isbn: '978-602-8759-03', kategori: 'Teknologi', stok: 4 },
         { judul: 'Pemrograman Java', penulis: 'Budi Raharjo', penerbit: 'Informatika', tahun_terbit: 2018, isbn: '978-602-8759-04', kategori: 'Teknologi', stok: 2 },
         { judul: 'Kalkulus Dasar', penulis: 'K. Martono', penerbit: 'Erlangga', tahun_terbit: 2017, isbn: '978-602-298-05', kategori: 'Matematika', stok: 6 },
-        { judul: 'Fisika Dasar', penulis: 'Halliday', penerbit: 'Erlangga', tahun_terbit: 2016, isbn: '978-602-298-06', kategori: 'Sains', stok: 5 }
+        { judul: 'Fisika Dasar', penulis: 'Halliday', penerbit: 'Erlangga', tahun_terbit: 2016, isbn: '978-602-298-06', kategori: 'Sains', stok: 5 },
+        { judul: 'Kecerdasan Buatan', penulis: 'Sri Kusumadewi', penerbit: 'Graha Ilmu', tahun_terbit: 2020, isbn: '978-602-298-07', kategori: 'Teknologi', stok: 4 },
+        { judul: 'Jaringan Komputer', penulis: 'Andrew S. Tanenbaum', penerbit: 'Erlangga', tahun_terbit: 2019, isbn: '978-602-298-08', kategori: 'Teknologi', stok: 3 },
+        { judul: 'Aljabar Linear', penulis: 'Howard Anton', penerbit: 'Erlangga', tahun_terbit: 2018, isbn: '978-602-298-09', kategori: 'Matematika', stok: 4 },
+        { judul: 'Kimia Dasar', penulis: 'Raymond Chang', penerbit: 'Erlangga', tahun_terbit: 2017, isbn: '978-602-298-10', kategori: 'Sains', stok: 3 }
       ]);
       console.log('Data buku contoh dibuat.');
     } else {
