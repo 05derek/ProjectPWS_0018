@@ -47,6 +47,15 @@ app.use(async (req, res, next) => {
   }
 });
 
+// Health check detail: status, uptime, dan timestamp server.
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.use('/api', require('./routes/api'));
 
 // Health check sederhana.
