@@ -16,7 +16,8 @@ async function getAllBuku(req, res) {
       where[Op.or] = [
         { judul: { [Op.iLike]: `%${q}%` } },
         { penulis: { [Op.iLike]: `%${q}%` } },
-        { penerbit: { [Op.iLike]: `%${q}%` } }
+        { penerbit: { [Op.iLike]: `%${q}%` } },
+        { isbn: { [Op.iLike]: `%${q}%` } }
       ];
     }
     if (kategori) {
