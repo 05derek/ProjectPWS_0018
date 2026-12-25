@@ -146,6 +146,13 @@ async function createPeminjaman(req, res) {
 async function getAllPeminjaman(req, res) {
   try {
     const where = req.user.role === 'ADMIN' ? {} : { userId: req.user.id };
+    const allowedStatus = ['DIPINJAM', 'DIKEMBALIKAN', 'TERLAMBAT'];
+    if (req.query.status) {
+      if (!allowedStatus.includes(req.query.status)) {
+        return res.status(400).json({ message: 'Status tidak valid.' });
+      }
+      where.status = req.query.status;
+    }
     const { page, limit, offset } = getPagination(req.query);
 
     const { rows, count } = await Peminjaman.findAndCountAll({
