@@ -26,6 +26,9 @@ async function getAllBuku(req, res) {
     if (kategori) {
       where.kategori = { [Op.iLike]: `%${kategori}%` };
     }
+    if (req.query.tersedia === '1' || req.query.tersedia === 'true') {
+      where.stok = { [Op.gt]: 0 };
+    }
 
     const { rows, count } = await Buku.findAndCountAll({
       where,
