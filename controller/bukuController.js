@@ -1,5 +1,5 @@
 const db = require('../models');
-const { Op } = require('sequelize');
+const { Op, fn, col } = require('sequelize');
 const { getPagination, paginateResponse } = require('../utils/pagination');
 
 const Buku = db.Buku;
@@ -138,10 +138,26 @@ async function deleteBuku(req, res) {
   }
 }
 
+// Ambil daftar kategori unik beserta jumlah bukunya (publik).
+async function getKategori(req, res) {
+  try {
+    const kategori = await Buku.findAll({
+      attributes: ['kategori', [fn('COUNT', col('kategori')), 'jumlah']],
+      group: ['kategori'],
+      order: [['kategori', 'ASC']]
+    });
+    res.status(200).json(kategori);
+  } catch (error) {
+    console.error('Error retrieving kategori:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving kategori.' });
+  }
+}
+
 module.exports = {
   getAllBuku,
   getBukuById,
   createBuku,
   updateBuku,
-  deleteBuku
+  deleteBuku,
+  getKategori
 };
