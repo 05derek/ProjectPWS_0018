@@ -160,11 +160,50 @@ async function getKategori(req, res) {
   }
 }
 
+// Ambil daftar buku terpopuler berdasarkan total jumlah dipinjam (publik).
+async function getBukuPopuler(req, res) {
+  try {
+    const limit = Math.min(parseInt(req.query.limit, 10) || 5, 20);
+
+    const populer = await db.DetailPeminjaman.findAll({
+      attributes: ['bukuId', [fn('SUM', col('jumlah')), 'totalDipinjam']],
+      group: ['bukuId'],
+      order: [[fn('SUM', col('jumlah')), 'DESC']],
+      limit,
+      raw: true
+    });
+
+    const bukuIds = populer.map((p) => p.bukuId);
+    const bukuMap = {};
+    if (bukuIds.length > 0) {
+      const daftarBuku = await Buku.findAll({
+        where: { id: bukuIds },
+        attributes: ['id', 'judul', 'penulis', 'kategori', 'stok']
+      });
+      daftarBuku.forEach((b) => {
+        bukuMap[b.id] = b;
+      });
+    }
+
+    const result = populer.map((p) => ({
+      bukuId: p.bukuId,
+      totalDipinjam: Number(p.totalDipinjam),
+      buku: bukuMap[p.bukuId] || null
+    }));
+
+    res.status(200).json(result);
+  } catch (error) {
+    console.error('Error retrieving buku populer:', error.message);
+    res.status(500).json({ error: 'An error occurred while retrieving buku populer.' });
+  }
+}
+
 module.exports = {
   getAllBuku,
   getBukuById,
   createBuku,
   updateBuku,
   deleteBuku,
-  getKategori
+  getKategori,
+  getBukuPopuler
 };

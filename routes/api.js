@@ -18,6 +18,7 @@ router.post('/login', authController.login);
 // --- Buku ---
 router.get('/buku', bukuController.getAllBuku); // publik
 router.get('/buku/kategori', bukuController.getKategori); // publik
+router.get('/buku/populer', bukuController.getBukuPopuler); // publik
 router.get('/buku/:id', bukuController.getBukuById); // publik
 router.post('/buku', authMiddleware, roleMiddleware('ADMIN'), bukuController.createBuku);
 router.put('/buku/:id', authMiddleware, roleMiddleware('ADMIN'), bukuController.updateBuku);
