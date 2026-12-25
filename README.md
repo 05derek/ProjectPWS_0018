@@ -118,6 +118,7 @@ Ubah nilai `GEMINI_MODEL` di `.env` sesuai kebutuhan.
 |--------|----------|-------|------------|
 | POST | `/api/register` | Publik | Daftar akun anggota |
 | POST | `/api/login` | Publik | Login, menghasilkan token JWT |
+| POST | `/api/change-password` | Login | Ganti password sendiri |
 
 Contoh register:
 ```json
@@ -140,8 +141,9 @@ Authorization: Bearer <token>
 ### 4.2. Buku
 | Metode | Endpoint | Akses | Keterangan |
 |--------|----------|-------|------------|
-| GET | `/api/buku` | Publik | Daftar buku (bisa `?q=...` dan `?kategori=...`) |
+| GET | `/api/buku` | Publik | Daftar buku (`?q`, `?kategori`, `?tersedia=1`, `?sortBy`, `?order`) |
 | GET | `/api/buku/kategori` | Publik | Daftar kategori unik + jumlah buku |
+| GET | `/api/buku/populer` | Publik | Buku terpopuler (`?limit`) |
 | GET | `/api/buku/:id` | Publik | Detail buku |
 | POST | `/api/buku` | Admin | Tambah buku |
 | PUT | `/api/buku/:id` | Admin | Ubah buku |
@@ -159,7 +161,7 @@ Authorization: Bearer <token>
 | Metode | Endpoint | Akses | Keterangan |
 |--------|----------|-------|------------|
 | POST | `/api/peminjaman` | Anggota/Admin | Buat peminjaman |
-| GET | `/api/peminjaman` | Anggota/Admin | Daftar peminjaman (anggota hanya miliknya) |
+| GET | `/api/peminjaman` | Anggota/Admin | Daftar peminjaman (anggota hanya miliknya; `?status=...`) |
 | GET | `/api/peminjaman/:id` | Anggota/Admin | Detail peminjaman |
 | POST | `/api/peminjaman/:id/kembali` | Anggota/Admin | Kembalikan buku |
 
@@ -179,6 +181,12 @@ POST /api/peminjaman
 | Metode | Endpoint | Akses | Keterangan |
 |--------|----------|-------|------------|
 | POST | `/api/chatbot` | Publik | Tanya pustakawan virtual |
+
+### 4.6. Statistik & Health
+| Metode | Endpoint | Akses | Keterangan |
+|--------|----------|-------|------------|
+| GET | `/api/statistik` | Admin | Ringkasan jumlah buku, pengguna, peminjaman |
+| GET | `/api/health` | Publik | Status server, uptime, timestamp |
 
 Contoh:
 ```json
