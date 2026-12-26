@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpustakaan — Peminjaman Buku</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon">📚</span>
+        <span class="brand-text">Perpustakaan</span>
+      </a>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="search-input" type="text" placeholder="Cari judul, penulis, penerbit, ISBN…" autocomplete="off" />
+      </div>
+
+      <nav class="nav-actions">
+        <div class="guest-actions" id="guest-actions">
+          <button class="btn btn-ghost" id="btn-login">Masuk</button>
+          <button class="btn btn-primary" id="btn-register">Daftar</button>
+        </div>
+        <div class="user-actions hidden" id="user-actions">
+          <button class="btn btn-ghost" id="btn-riwayat">Riwayat</button>
+          <span class="user-chip" id="user-chip">👤 <span id="user-name"></span></span>
+          <button class="btn btn-ghost" id="btn-logout">Keluar</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Temukan Buku Favoritmu</h1>
+      <p>Jelajahi katalog perpustakaan dan pinjam buku dengan mudah.</p>
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat"><span class="stat-value" id="stat-buku">–</span><span class="stat-label">Buku</span></div>
+        <div class="stat"><span class="stat-value" id="stat-kategori">–</span><span class="stat-label">Kategori</span></div>
+        <div class="stat"><span class="stat-value" id="stat-tersedia">–</span><span class="stat-label">Tersedia</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="chips" id="chips"></div>
+
+    <div class="notice hidden" id="notice"></div>
+
+    <div class="book-grid" id="book-grid"></div>
+
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon">🔎</div>
+      <p>Buku tidak ditemukan.</p>
+      <button class="btn btn-ghost" id="btn-reset">Tampilkan semua buku</button>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Perpustakaan · Sistem Peminjaman Buku</p>
+  </footer>
+
+  <!-- Modal Masuk / Daftar -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="modal">
+      <button class="modal-close" data-close="auth-modal" type="button">×</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" type="button">Masuk</button>
+        <button class="modal-tab" data-tab="register" type="button">Daftar</button>
+      </div>
+
+      <form id="login-form" class="auth-form" autocomplete="off">
+        <label>Email
+          <input type="email" name="email" required placeholder="email@contoh.com" />
+        </label>
+        <label>Password
+          <input type="password" name="password" required placeholder="••••••••" minlength="6" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+        <p class="form-msg" id="login-msg"></p>
+      </form>
+
+      <form id="register-form" class="auth-form hidden" autocomplete="off">
+        <label>Nama Lengkap
+          <input type="text" name="nama" required placeholder="Nama Anda" />
+        </label>
+        <label>Email
+          <input type="email" name="email" required placeholder="email@contoh.com" />
+        </label>
+        <label>Password
+          <input type="password" name="password" required placeholder="min. 6 karakter" minlength="6" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+        <p class="form-msg" id="register-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Riwayat -->
+  <div class="modal-overlay hidden" id="riwayat-modal">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="riwayat-modal" type="button">×</button>
+      <h2 class="modal-title">Riwayat Peminjaman</h2>
+      <div class="riwayat-list" id="riwayat-list"></div>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <button class="chat-fab" id="chat-fab" type="button" aria-label="Buka chat">💬</button>
+  <div class="chat-panel hidden" id="chat-panel">
+    <div class="chat-header">
+      <div>
+        <div class="chat-title">Asisten Perpustakaan</div>
+        <div class="chat-sub">AI · Google Gemini</div>
+      </div>
+      <button class="chat-close" id="chat-close" type="button">×</button>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="chat-input" id="chat-form">
+      <input type="text" id="chat-text" placeholder="Tulis pesan…" maxlength="500" autocomplete="off" />
+      <button type="submit" class="chat-send" id="chat-send">➤</button>
+    </form>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
