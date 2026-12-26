@@ -1,5 +1,6 @@
 const db = require('../models');
 const { getPagination, paginateResponse } = require('../utils/pagination');
+const { toDateOnly, selisihHari } = require('../utils/date');
 
 const Peminjaman = db.Peminjaman;
 const DetailPeminjaman = db.DetailPeminjaman;
@@ -7,21 +8,6 @@ const Buku = db.Buku;
 
 // Denda keterlambatan per hari (Rupiah).
 const DENDA_PER_HARI = parseInt(process.env.DENDA_PER_HARI, 10) || 1000;
-
-// Format Date menjadi string YYYY-MM-DD (waktu lokal, untuk kolom DATEONLY).
-function toDateOnly(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-// Selisih hari (positif) antara dua tanggal string YYYY-MM-DD.
-function selisihHari(dateFrom, dateTo) {
-  const a = new Date(dateFrom);
-  const b = new Date(dateTo);
-  return Math.ceil((b - a) / (1000 * 60 * 60 * 24));
-}
 
 const includeRelasi = [
   {
