@@ -76,7 +76,7 @@ JWT_SECRET=rahasia-yang-sangat-panjang
 JWT_EXPIRES=1d
 DENDA_PER_HARI=1000
 GEMINI_API_KEY=isi-api-key-gemini
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ### 2.3. Install & Jalankan
@@ -104,7 +104,7 @@ Akun demo hasil `npm run seed`:
 3. Klik **"Create API key"**.
 4. Salin API key ke `GEMINI_API_KEY` di file `.env`.
 
-Model gratis yang didukung: `gemini-1.5-flash`, `gemini-2.0-flash`, dll.
+Model gratis yang didukung: `gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-3.8-flash`, dll.
 Ubah nilai `GEMINI_MODEL` di `.env` sesuai kebutuhan.
 
 ---
@@ -207,3 +207,40 @@ Respon:
 - Stok buku **berkurang** saat dipinjam dan **bertambah** saat dikembalikan.
 - Denda keterlambatan dihitung otomatis: `jumlah_hari_terlambat × DENDA_PER_HARI`.
 - `role` `ADMIN` vs `ANGGOTA` membatasi akses endpoint (lihat tabel endpoint).
+
+---
+
+## 6. Frontend Web (public/)
+
+Halaman web disajikan dari folder `public/` (dilayani `express.static` oleh Express):
+
+| Fitur | Keterangan |
+|-------|------------|
+| Katalog buku | Grid kartu buku (judul, penulis, kategori, stok). |
+| Pencarian | Cari judul / penulis / penerbit / ISBN. |
+| Filter kategori | Chip kategori dari `/api/buku/kategori`. |
+| Login / Daftar | Modal autentikasi (`/api/login`, `/api/register`). |
+| Pinjam buku | Tombol "Pinjam" → `POST /api/peminjaman`. |
+| Riwayat | Daftar peminjaman + tombol "Kembalikan". |
+| Chatbot AI | Widget chat melayang → `POST /api/chatbot`. |
+
+File frontend: `public/index.html`, `public/styles.css`, `public/app.js`.
+
+---
+
+## 7. Deploy ke Vercel
+
+Proyek ini sudah dilengkapi `vercel.json` (membundle folder `public/` dan merutekan semua
+request ke `index.js`). Yang perlu disiapkan di **Settings → Environment Variables** Vercel:
+
+| Variabel | Keterangan |
+|----------|------------|
+| `POSTGRES_URL` | URL PostgreSQL production (mis. Neon / Supabase / Vercel Postgres). |
+| `JWT_SECRET` | String rahasia untuk tanda tangan token. |
+| `JWT_EXPIRES` | Contoh: `1d`. |
+| `GEMINI_API_KEY` | API key Google Gemini (gratis). |
+| `GEMINI_MODEL` | Contoh: `gemini-3.5-flash-lite`. |
+| `DENDA_PER_HARI` | Contoh: `1000`. |
+
+Catatan: `connectDatabase()` menjalankan `sync({ alter: true })` pada cold start. Jika
+deploy terasa lambat/timeout, pertimbangkan mengganti `sync` dengan migration di production.
