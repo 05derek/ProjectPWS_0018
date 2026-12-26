@@ -1,5 +1,6 @@
 const db = require('../models');
 const bcrypt = require('bcrypt');
+const { Op } = require('sequelize');
 const { getPagination, paginateResponse } = require('../utils/pagination');
 const { isValidEmail, isValidPassword, isValidRole } = require('../utils/validators');
 
@@ -8,8 +9,17 @@ const User = db.User;
 // Ambil semua pengguna (khusus ADMIN).
 async function getAllUsers(req, res) {
   try {
+    const { q } = req.query;
     const { page, limit, offset } = getPagination(req.query);
+    const where = {};
+    if (q) {
+      where[Op.or] = [
+        { nama: { [Op.iLike]: `%${q}%` } },
+        { email: { [Op.iLike]: `%${q}%` } }
+      ];
+    }
     const { rows, count } = await User.findAndCountAll({
+      where,
       attributes: ['id', 'nama', 'email', 'role'],
       order: [['id', 'ASC']],
       limit,
