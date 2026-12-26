@@ -8,9 +8,11 @@ async function connectDatabase() {
 
     await db.sequelize.sync({ alter: true });
     console.log('Database synchronized successfully.');
+    return true;
   } catch (error) {
     console.error('Unable to connect to the database:', error.message);
-    process.exit(1);
+    // Jangan mematikan proses (penting untuk lingkungan serverless seperti Vercel).
+    throw error;
   }
 }
 

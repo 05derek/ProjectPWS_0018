@@ -13,20 +13,34 @@ const db = {};
 let sequelize;
 if (config.use_env_variable) {
   const connectionUrl = process.env[config.use_env_variable];
-  const url = new URL(connectionUrl);
-  url.searchParams.delete('sslmode');
 
-  sequelize = new Sequelize(url.toString(), {
-    ...config,
-    dialect: 'postgres',
-    dialectModule: pg,
-    dialectOptions: {
-      ssl: {
-        require: true,
-        rejectUnauthorized: false
+  if (!connectionUrl) {
+    // URL belum di-set (misal saat cold start tanpa env). Buat instance default
+    // yang tidak crash saat modul dimuat; connectDatabase() akan gagal di
+    // authenticate() dan ditangani sebagai respon 503 oleh middleware.
+    console.warn(`[models] Variabel lingkungan ${config.use_env_variable} belum di-set.`);
+    sequelize = new Sequelize('postgres', 'postgres', '', {
+      host: 'localhost',
+      port: 5432,
+      dialect: 'postgres',
+      logging: false
+    });
+  } else {
+    const url = new URL(connectionUrl);
+    url.searchParams.delete('sslmode');
+
+    sequelize = new Sequelize(url.toString(), {
+      ...config,
+      dialect: 'postgres',
+      dialectModule: pg,
+      dialectOptions: {
+        ssl: {
+          require: true,
+          rejectUnauthorized: false
+        }
       }
-    }
-  });
+    });
+  }
 } else {
   sequelize = new Sequelize(
     config.database,
