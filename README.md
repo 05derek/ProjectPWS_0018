@@ -235,7 +235,7 @@ request ke `index.js`). Yang perlu disiapkan di **Settings → Environment Varia
 
 | Variabel | Keterangan |
 |----------|------------|
-| `POSTGRES_URL` | URL PostgreSQL production (mis. Neon / Supabase / Vercel Postgres). |
+| `POSTGRES_URL` | URL PostgreSQL production. Untuk Supabase, pakai **Session pooler** (`aws-1-<region>.pooler.supabase.com:5432`), bukan Direct connection (yang IPv6). |
 | `JWT_SECRET` | String rahasia untuk tanda tangan token. |
 | `JWT_EXPIRES` | Contoh: `1d`. |
 | `GEMINI_API_KEY` | API key Google Gemini (gratis). |
