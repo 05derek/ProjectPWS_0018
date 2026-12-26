@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const connectDatabase = require('./config/db');
 const corsMiddleware = require('./middleware/corsMiddleware');
+const securityHeaders = require('./middleware/securityHeaders');
 
 const app = express();
 
@@ -11,6 +12,9 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Aktifkan CORS untuk request lintas origin.
 app.use(corsMiddleware);
+
+// Tambahkan header keamanan dasar pada setiap response.
+app.use(securityHeaders);
 
 // Logger sederhana: mencatat method, path, status, dan durasi tiap request.
 app.use((req, res, next) => {
