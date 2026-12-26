@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const connectDatabase = require('./config/db');
 const corsMiddleware = require('./middleware/corsMiddleware');
 
@@ -20,21 +21,25 @@ app.use((req, res, next) => {
   next();
 });
 
-// Set header X-Response-Time (dalam milidetik) pada setiap response.
-app.use((req, res, next) => {
-  const start = process.hrtime.bigint();
-  res.on('finish', () => {
-    const ms = Number(process.hrtime.bigint() - start) / 1e6;
-    res.setHeader('X-Response-Time', `${ms.toFixed(2)}ms`);
+// ---- Frontend statis (public/) ----
+// Disajikan SEBELUM inisialisasi database agar halaman web tetap dapat
+// dimuat meskipun koneksi database sedang bermasalah.
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Health check detail: status, uptime, dan timestamp server (tanpa database).
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
   });
-  next();
 });
 
-// Inisialisasi database secara lazy sebelum request pertama.
+// Inisialisasi database secara lazy, hanya untuk route /api.
 let databaseReady = false;
 let databasePromise = null;
 
-app.use(async (req, res, next) => {
+async function ensureDatabase(req, res, next) {
   try {
     if (!databaseReady) {
       if (!databasePromise) {
@@ -47,29 +52,24 @@ app.use(async (req, res, next) => {
   } catch (error) {
     console.error('Database initialization failed:', error.message);
     databasePromise = null;
-    return res.status(500).json({ message: 'Database initialization failed.' });
+    return res.status(503).json({
+      message: 'Database belum tersedia. Silakan coba lagi.',
+      error: error.message
+    });
   }
-});
+}
 
-// Health check detail: status, uptime, dan timestamp server.
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString()
-  });
-});
-
+app.use('/api', ensureDatabase);
 app.use('/api', require('./routes/api'));
 
-// Health check sederhana.
-app.get('/', (req, res) => {
-  res.status(200).json({ message: 'API Sistem Peminjaman Buku Perpustakaan' });
+// Handler 404 untuk route API yang tidak dikenali.
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Rute tidak ditemukan.' });
 });
 
-// Handler 404 untuk rute yang tidak dikenali.
+// Fallback: untuk request non-API, sajikan halaman index.html.
 app.use((req, res) => {
-  res.status(404).json({ message: 'Rute tidak ditemukan.' });
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Global error handler (4 parameter wajib agar dikenali Express sebagai error handler).
