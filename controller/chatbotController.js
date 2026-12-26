@@ -43,7 +43,7 @@ async function chat(req, res) {
 
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: process.env.GEMINI_MODEL || 'gemini-1.5-flash'
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     });
 
     const prompt = `${SYSTEM_PROMPT}
