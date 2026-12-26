@@ -242,5 +242,8 @@ request ke `index.js`). Yang perlu disiapkan di **Settings → Environment Varia
 | `GEMINI_MODEL` | Contoh: `gemini-3.5-flash-lite`. |
 | `DENDA_PER_HARI` | Contoh: `1000`. |
 
-Catatan: `connectDatabase()` menjalankan `sync({ alter: true })` pada cold start. Jika
-deploy terasa lambat/timeout, pertimbangkan mengganti `sync` dengan migration di production.
+Catatan: `connectDatabase()` menjalankan `sync({ alter: true })` pada cold start, lalu
+**auto-seed** data awal (admin, anggota demo, dan 10 buku contoh) jika database masih kosong.
+Jadi kamu **tidak perlu** upload/migrasi database manual — cukup set `POSTGRES_URL`, tabel dan
+data akan dibuat otomatis saat pertama kali terhubung. Jika deploy terasa lambat/timeout,
+pertimbangkan mengganti `sync` dengan migration di production.
